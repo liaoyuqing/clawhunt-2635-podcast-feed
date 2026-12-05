@@ -1,0 +1,622 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "会员空间平台 · 小程序播客读接口",
+    "description": "创始人播客栏目的小程序端只读接口：栏目列表、节目游标分页。全部响应用字段白名单序列化；访客响应不含收听进度；访客请求按 (column, cursor) 缓存 60 秒。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/mini/podcast/columns": {
+      "get": {
+        "tags": [
+          "mini-podcast"
+        ],
+        "summary": "小程序 · 播客栏目列表",
+        "description": "返回启用中的栏目，按 sort_order 升序；published_episode_count 为该栏目已发布且未下架的期数。",
+        "operationId": "list_columns_api_mini_podcast_columns_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mini/podcast/episodes": {
+      "get": {
+        "tags": [
+          "mini-podcast"
+        ],
+        "summary": "小程序 · 播客节目列表（游标分页）",
+        "description": "只返回 status=published 且未软删除的节目，published_at 倒序。游标基于 (published_at, id) 复合键，传入上一页的 next_cursor 即可续翻，不使用 OFFSET。limit 默认 10、最大 30，超过 30 按 30 处理。登录用户额外返回 my_progress；访客响应中不含该键。",
+        "operationId": "list_episodes_api_mini_podcast_episodes_get",
+        "parameters": [
+          {
+            "name": "column",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "栏目编码；不传表示全部启用栏目",
+              "title": "Column"
+            },
+            "description": "栏目编码；不传表示全部启用栏目"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "上一页返回的 next_cursor",
+              "title": "Cursor"
+            },
+            "description": "上一页返回的 next_cursor"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "页大小，默认 10，最大 30",
+              "title": "Limit"
+            },
+            "description": "页大小，默认 10，最大 30"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "访客返回 EpisodePage（不含 my_progress）；登录用户返回 ViewerEpisodePage（每项含 my_progress）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$defs": {
+                        "ColumnRef": {
+                          "additionalProperties": false,
+                          "description": "节目所属栏目（内嵌对象）。",
+                          "properties": {
+                            "code": {
+                              "description": "栏目编码，例如 founder-dialogue",
+                              "title": "Code",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "栏目显示名",
+                              "title": "Name",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "name"
+                          ],
+                          "title": "ColumnRef",
+                          "type": "object"
+                        },
+                        "EpisodeItem": {
+                          "additionalProperties": false,
+                          "description": "访客可见的节目对象。字段集合等于 EPISODE_PUBLIC_FIELDS。",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "title": "Id",
+                              "type": "string"
+                            },
+                            "slug": {
+                              "title": "Slug",
+                              "type": "string"
+                            },
+                            "title": {
+                              "title": "Title",
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "title": "Subtitle"
+                            },
+                            "cover_url": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "title": "Cover Url"
+                            },
+                            "column": {
+                              "$ref": "#/$defs/ColumnRef"
+                            },
+                            "duration_sec": {
+                              "minimum": 0,
+                              "title": "Duration Sec",
+                              "type": "integer"
+                            },
+                            "published_at": {
+                              "format": "date-time",
+                              "title": "Published At",
+                              "type": "string"
+                            },
+                            "guests": {
+                              "items": {
+                                "$ref": "#/$defs/GuestRef"
+                              },
+                              "maxItems": 2,
+                              "title": "Guests",
+                              "type": "array"
+                            },
+                            "is_sponsored": {
+                              "default": false,
+                              "title": "Is Sponsored",
+                              "type": "boolean"
+                            },
+                            "sponsor_disclosure": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "title": "Sponsor Disclosure"
+                            },
+                            "hosting_mode": {
+                              "title": "Hosting Mode",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "slug",
+                            "title",
+                            "column",
+                            "duration_sec",
+                            "published_at",
+                            "hosting_mode"
+                          ],
+                          "title": "EpisodeItem",
+                          "type": "object"
+                        },
+                        "GuestRef": {
+                          "additionalProperties": false,
+                          "description": "节目嘉宾。只暴露显示名与企业简称。",
+                          "properties": {
+                            "display_name": {
+                              "description": "嘉宾显示名（虚构）",
+                              "title": "Display Name",
+                              "type": "string"
+                            },
+                            "company_short_name": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "嘉宾所在企业简称",
+                              "title": "Company Short Name"
+                            }
+                          },
+                          "required": [
+                            "display_name"
+                          ],
+                          "title": "GuestRef",
+                          "type": "object"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "访客分页响应。",
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/$defs/EpisodeItem"
+                          },
+                          "title": "Items",
+                          "type": "array"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "下一页游标；没有下一页时为 null",
+                          "title": "Next Cursor"
+                        },
+                        "has_more": {
+                          "description": "是否还有下一页",
+                          "title": "Has More",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "has_more"
+                      ],
+                      "title": "EpisodePage",
+                      "type": "object"
+                    },
+                    {
+                      "$defs": {
+                        "ColumnRef": {
+                          "additionalProperties": false,
+                          "description": "节目所属栏目（内嵌对象）。",
+                          "properties": {
+                            "code": {
+                              "description": "栏目编码，例如 founder-dialogue",
+                              "title": "Code",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "栏目显示名",
+                              "title": "Name",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "name"
+                          ],
+                          "title": "ColumnRef",
+                          "type": "object"
+                        },
+                        "GuestRef": {
+                          "additionalProperties": false,
+                          "description": "节目嘉宾。只暴露显示名与企业简称。",
+                          "properties": {
+                            "display_name": {
+                              "description": "嘉宾显示名（虚构）",
+                              "title": "Display Name",
+                              "type": "string"
+                            },
+                            "company_short_name": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "嘉宾所在企业简称",
+                              "title": "Company Short Name"
+                            }
+                          },
+                          "required": [
+                            "display_name"
+                          ],
+                          "title": "GuestRef",
+                          "type": "object"
+                        },
+                        "ProgressRef": {
+                          "additionalProperties": false,
+                          "description": "当前登录用户在该节目上的收听进度。",
+                          "properties": {
+                            "position_sec": {
+                              "description": "已收听秒数",
+                              "minimum": 0,
+                              "title": "Position Sec",
+                              "type": "integer"
+                            },
+                            "completed": {
+                              "description": "是否已听完",
+                              "title": "Completed",
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "position_sec",
+                            "completed"
+                          ],
+                          "title": "ProgressRef",
+                          "type": "object"
+                        },
+                        "ViewerEpisodeItem": {
+                          "additionalProperties": false,
+                          "description": "登录用户可见的节目对象 = 访客字段 + my_progress。",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "title": "Id",
+                              "type": "string"
+                            },
+                            "slug": {
+                              "title": "Slug",
+                              "type": "string"
+                            },
+                            "title": {
+                              "title": "Title",
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "title": "Subtitle"
+                            },
+                            "cover_url": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "title": "Cover Url"
+                            },
+                            "column": {
+                              "$ref": "#/$defs/ColumnRef"
+                            },
+                            "duration_sec": {
+                              "minimum": 0,
+                              "title": "Duration Sec",
+                              "type": "integer"
+                            },
+                            "published_at": {
+                              "format": "date-time",
+                              "title": "Published At",
+                              "type": "string"
+                            },
+                            "guests": {
+                              "items": {
+                                "$ref": "#/$defs/GuestRef"
+                              },
+                              "maxItems": 2,
+                              "title": "Guests",
+                              "type": "array"
+                            },
+                            "is_sponsored": {
+                              "default": false,
+                              "title": "Is Sponsored",
+                              "type": "boolean"
+                            },
+                            "sponsor_disclosure": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "title": "Sponsor Disclosure"
+                            },
+                            "hosting_mode": {
+                              "title": "Hosting Mode",
+                              "type": "string"
+                            },
+                            "my_progress": {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/$defs/ProgressRef"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "当前用户收听进度；无记录时为 null，但键始终存在"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "slug",
+                            "title",
+                            "column",
+                            "duration_sec",
+                            "published_at",
+                            "hosting_mode"
+                          ],
+                          "title": "ViewerEpisodeItem",
+                          "type": "object"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "登录用户分页响应。",
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/$defs/ViewerEpisodeItem"
+                          },
+                          "title": "Items",
+                          "type": "array"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Next Cursor"
+                        },
+                        "has_more": {
+                          "title": "Has More",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "has_more"
+                      ],
+                      "title": "ViewerEpisodePage",
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/internal/podcast/episodes/{episode_id}/status": {
+      "post": {
+        "tags": [
+          "internal-podcast"
+        ],
+        "summary": "Change Episode Status",
+        "description": "运营侧发布 / 下架节目；成功后立即让该站点的栏目与分页缓存失效。",
+        "operationId": "change_episode_status_api_internal_podcast_episodes__episode_id__status_post",
+        "parameters": [
+          {
+            "name": "episode_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Episode Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "published / offline / deleted（软删除）",
+              "title": "Status"
+            },
+            "description": "published / offline / deleted（软删除）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Change Episode Status Api Internal Podcast Episodes  Episode Id  Status Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

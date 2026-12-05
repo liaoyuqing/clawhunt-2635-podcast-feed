@@ -1,0 +1,21 @@
+{
+  "label": "访客列表 cache-hit run4",
+  "generated_at": "2026-12-05T05:16:32+00:00",
+  "base_url": "http://127.0.0.1:9000",
+  "requests_requested": 3000,
+  "requests_completed": 3000,
+  "processes": 8,
+  "concurrency_per_process": 5,
+  "concurrency_total": 40,
+  "errors": 0,
+  "error_examples": [],
+  "wall_seconds": 4.85,
+  "throughput_rps": 618.8,
+  "min_ms": 7.69,
+  "mean_ms": 30.1,
+  "p50_ms": 28.05,
+  "p95_ms": 58.26,
+  "p99_ms": 73.66,
+  "max_ms": 122.25,
+  "p95_under_300ms": true
+}

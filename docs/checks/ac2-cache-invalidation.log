@@ -1,0 +1,9 @@
+# AC2 证据日志
+[2026-12-05T05:39:03+00:00] AC2 预热：第一页条数=10 目标节目=ep-0500 id=b761c3c5-fb47-4d3e-a53a-a8403e0ac2d0
+[2026-12-05T05:39:03+00:00] AC2 预热时该期在第一页=True 期望=True
+[2026-12-05T05:39:03+00:00] AC2 下架前栏目期数={"founder-dialogue": 84, "industry-insight": 84, "member-story": 83, "capital-view": 83, "space-ops": 83, "tech-frontier": 83}
+[2026-12-05T05:39:03+00:00] AC2 下架请求 status=200 body={"id":"b761c3c5-fb47-4d3e-a53a-a8403e0ac2d0","status":"offline","soft_deleted":false,"cache_invalidated":true}
+[2026-12-05T05:39:03+00:00] AC2 下架后该期仍在第一页=False 期望=False
+[2026-12-05T05:39:03+00:00] AC2 下架后第一页条数=10 期望=10
+[2026-12-05T05:39:04+00:00] AC2 栏目 industry-insight 期数 84 -> 83 期望减 1=True
+[2026-12-05T05:39:04+00:00] AC2 结论=PASS

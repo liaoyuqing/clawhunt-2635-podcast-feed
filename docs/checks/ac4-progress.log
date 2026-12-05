@@ -1,0 +1,9 @@
+# AC4 证据日志
+[2026-12-05T05:39:04+00:00] AC4 访客响应顶层键=["column", "cover_url", "duration_sec", "guests", "hosting_mode", "id", "is_sponsored", "published_at", "slug", "sponsor_disclosure", "subtitle", "title"]
+[2026-12-05T05:39:04+00:00] AC4 访客每项含 my_progress=False 期望=False
+[2026-12-05T05:39:04+00:00] AC4 访客原始文本含 my_progress=False 期望=False
+[2026-12-05T05:39:04+00:00] AC4 访客原始文本含 position_sec=False 期望=False
+[2026-12-05T05:39:04+00:00] AC4 登录响应每项含 my_progress=True 期望=True
+[2026-12-05T05:39:04+00:00] AC4 登录响应带进度的条目数=2（本页其余条目无记录时键仍在、值为 null）
+[2026-12-05T05:39:04+00:00] AC4 登录响应进度样本={"position_sec": 420, "completed": false}
+[2026-12-05T05:39:04+00:00] AC4 结论=PASS
