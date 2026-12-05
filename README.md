@@ -74,7 +74,7 @@ python scripts/reproduce.py --port 9000 --workers 8 --rounds 5
 
 两套环境跑的是同一批用例：`tests/` 下 30 条，覆盖 AC1~AC4 与契约/安全项。
 
-离线模式每次运行会在 `tests/test_podcast.db` 生成一个 SQLite 夹具库（仓库内附的是上一次运行的产物，内容全部是虚构数据，可随时删除，pytest 会重建）。
+离线模式（`python -m pytest -q`）会在 `tests/test_podcast.db` 现场生成一个 SQLite 夹具库：仓库里这份是最近一次运行的产物（全部虚构数据，843KB，可随时删除，pytest 会重建）。
 `TEST_DATABASE_URL` 指向 PostgreSQL 时，夹具会先 `DROP SCHEMA public CASCADE` 重建 schema，再按 Alembic 同一份表结构建表；**不要指向任何在用的库**。
 
 ## 4. 压测
