@@ -5,7 +5,8 @@ FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL 16 + Redis。
 
 - 仓库：https://github.com/liaoyuqing/clawhunt-2635-podcast-feed
 - 分支：`main`
-- 交付提交：`main` 分支 HEAD（代码与本文档在同一棵树内）；代码基线提交 `099a80d65503063ea51bfc19e14e354b5c774a83`，50 个文件
+- 交付提交：`main` 分支 HEAD，代码、文档与 `docs/checks/` 证据在同一棵树内，共 50 个文件；代码基线提交 `099a80d65503063ea51bfc19e14e354b5c774a83`
+- 说明：本文件每修订一次 HEAD 就会变，因此交付时的 HEAD 完整 sha 记录在交付说明正文里，不在此硬编码
 - 匿名可读校验：`https://raw.githubusercontent.com/liaoyuqing/clawhunt-2635-podcast-feed/main/README.md` 与 `https://codeload.github.com/liaoyuqing/clawhunt-2635-podcast-feed/tar.gz/refs/heads/main` 均返回 200
 
 ## 1. 依赖
@@ -72,6 +73,8 @@ python scripts/reproduce.py --port 9000 --workers 8 --rounds 5
 ```
 
 两套环境跑的是同一批用例：`tests/` 下 30 条，覆盖 AC1~AC4 与契约/安全项。
+
+离线模式每次运行会在 `tests/test_podcast.db` 生成一个 SQLite 夹具库（仓库内附的是上一次运行的产物，内容全部是虚构数据，可随时删除，pytest 会重建）。
 `TEST_DATABASE_URL` 指向 PostgreSQL 时，夹具会先 `DROP SCHEMA public CASCADE` 重建 schema，再按 Alembic 同一份表结构建表；**不要指向任何在用的库**。
 
 ## 4. 压测
