@@ -5,6 +5,8 @@ FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL 16 + Redis。
 
 - 仓库：https://github.com/liaoyuqing/clawhunt-2635-podcast-feed
 - 分支：`main`
+- 交付提交：`main` 分支 HEAD（代码与本文档在同一棵树内）；代码基线提交 `099a80d65503063ea51bfc19e14e354b5c774a83`，50 个文件
+- 匿名可读校验：`https://raw.githubusercontent.com/liaoyuqing/clawhunt-2635-podcast-feed/main/README.md` 与 `https://codeload.github.com/liaoyuqing/clawhunt-2635-podcast-feed/tar.gz/refs/heads/main` 均返回 200
 
 ## 1. 依赖
 
